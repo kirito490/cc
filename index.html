@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>福州理工学院 - 校园寻宝大冒险</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-header {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            display: flex;
+            gap: 30px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px 40px;
+            border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .header-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .header-item i {
+            font-size: 24px;
+        }
+
+        .timer {
+            color: #e74c3c;
+        }
+
+        .score {
+            color: #27ae60;
+        }
+
+        .items-found {
+            color: #3498db;
+        }
+
+        .game-area {
+            position: relative;
+            width: 90%;
+            max-width: 1200px;
+            height: 75vh;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            border: 3px solid #2c3e50;
+        }
+
+        .campus-map {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .game-item {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            transition: transform 0.3s ease, filter 0.3s ease;
+            z-index: 50;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .game-item:hover {
+            transform: scale(1.3);
+            filter: brightness(1.2);
+        }
+
+        .game-item img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            z-index: 200;
+            text-align: center;
+            max-width: 400px;
+            transition: transform 0.3s ease;
+        }
+
+        .popup.active {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .popup h2 {
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .popup p {
+            margin-bottom: 20px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .popup .reward {
+            font-size: 24px;
+            font-weight: bold;
+            color: #27ae60;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(39, 174, 96, 0.5);
+        }
+
+        .edit-header {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px 25px;
+            border-radius: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .edit-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .edit-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+        }
+
+        .save-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(39, 174, 96, 0.5);
+        }
+
+        .cancel-btn {
+            background: #ecf0f1;
+            color: #7f8c8d;
+        }
+
+        .cancel-btn:hover {
+            background: #bdc3c7;
+        }
+
+        .edit-hint {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-size: 14px;
+            z-index: 100;
+        }
+
+        .quiz-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 400;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .quiz-content {
+            background: white;
+            border-radius: 30px;
+            max-width: 800px;
+            width: 90%;
+            overflow: hidden;
+            animation: slideIn 0.5s ease;
+        }
+
+        .quiz-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .quiz-header h2 {
+            font-size: 24px;
+            margin: 0;
+        }
+
+        .close-quiz {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-quiz:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .quiz-body {
+            display: flex;
+            flex-direction: row;
+            padding: 30px;
+            gap: 30px;
+        }
+
+        .quiz-image-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quiz-image-container img {
+            width: 100%;
+            max-width: 300px;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .quiz-question {
+            flex: 1;
+        }
+
+        .quiz-question p {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .quiz-option {
+            padding: 15px 25px;
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #495057;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .quiz-option:hover {
+            background: #e8f5e9;
+            border-color: #4caf50;
+            transform: translateX(5px);
+        }
+
+        .quiz-option.selected {
+            background: #c8e6c9;
+            border-color: #4caf50;
+        }
+
+        .quiz-option.correct {
+            background: #c8e6c9;
+            border-color: #4caf50;
+        }
+
+        .quiz-option.wrong {
+            background: #ffebee;
+            border-color: #f44336;
+        }
+
+        .quiz-feedback {
+            padding: 30px;
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 0.5s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .feedback-message {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .feedback-score {
+            font-size: 20px;
+            font-weight: bold;
+            color: #27ae60;
+            margin-bottom: 30px;
+        }
+
+        .event-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            z-index: 500;
+            text-align: center;
+            max-width: 400px;
+            transition: transform 0.3s ease;
+        }
+
+        .event-popup.active {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .event-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .event-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .event-desc {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+        }
+
+        .event-effect {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .event-effect.positive {
+            color: #27ae60;
+        }
+
+        .event-effect.negative {
+            color: #e74c3c;
+        }
+
+        .achievements-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+
+        .achievements-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .achievement-item {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .achievement-item.unlocked {
+            background: #fff3e0;
+            border-color: #ff9800;
+        }
+
+        .achievement-item.locked {
+            opacity: 0.5;
+            filter: grayscale(100%);
+        }
+
+        .achievement-icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .achievement-name {
+            font-size: 12px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .achievement-badge {
+            position: absolute;
+            top: 100px;
+            right: 50px;
+            z-index: 200;
+            animation: badgePop 1s ease forwards;
+        }
+
+        @keyframes badgePop {
+            0% { transform: scale(0) translateY(0); opacity: 0; }
+            50% { transform: scale(1.2) translateY(-20px); opacity: 1; }
+            100% { transform: scale(1) translateY(-100px); opacity: 0; }
+        }
+
+        .start-screen, .end-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+        }
+
+        .start-content {
+            background: white;
+            padding: 50px;
+            border-radius: 30px;
+            text-align: center;
+            max-width: 500px;
+            animation: slideIn 0.5s ease;
+        }
+
+        .end-content {
+            background: white;
+            padding: 50px;
+            border-radius: 30px;
+            text-align: center;
+            max-width: 500px;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .start-content h1, .end-content h1 {
+            font-size: 36px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .start-content .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        .start-content .description {
+            text-align: left;
+            margin-bottom: 30px;
+            line-height: 1.8;
+            color: #555;
+        }
+
+        .end-content .final-score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .end-content .rank {
+            font-size: 24px;
+            color: #27ae60;
+            margin-bottom: 30px;
+        }
+
+        .stars {
+            font-size: 40px;
+            margin: 20px 0;
+        }
+
+        .star {
+            color: #ddd;
+            transition: color 0.3s ease;
+        }
+
+        .star.filled {
+            color: #f1c40f;
+        }
+
+        .progress-bar {
+            width: 200px;
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            margin: 0 auto 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .shimmer {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .found-animation {
+            position: absolute;
+            font-size: 30px;
+            font-weight: bold;
+            color: #27ae60;
+            pointer-events: none;
+            animation: popUp 1s ease forwards;
+            z-index: 150;
+        }
+
+        @keyframes popUp {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5) translateY(-50px); opacity: 0; }
+        }
+
+        @keyframes hintPulse {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.3); filter: brightness(1.5) drop-shadow(0 0 10px #ffd700); }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <div class="header-item timer">
+                <i>⏱️</i>
+                <span>时间: <span id="timer">60</span>秒</span>
+            </div>
+            <div class="header-item score">
+                <i>⭐</i>
+                <span>得分: <span id="score">0</span></span>
+            </div>
+            <div class="header-item items-found">
+                <i>🎒</i>
+                <span>找到: <span id="found">0</span>/10</span>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <img src="1.jpg" 
+                 alt="福州理工学院校园导览图" class="campus-map">
+        </div>
+    </div>
+
+    <div class="popup" id="item-popup">
+        <h2 id="popup-title">发现物品!</h2>
+        <p id="popup-desc">你找到了一个有趣的物品</p>
+        <div class="reward" id="popup-reward">+10分</div>
+        <button class="btn btn-success" onclick="closePopup()">继续游戏</button>
+    </div>
+
+    <div class="start-screen" id="start-screen">
+        <div class="start-content">
+            <h1>🏫 福州理工校园寻宝</h1>
+            <p class="subtitle">Fuzhou Institute of Technology Treasure Hunt</p>
+            <p class="description">
+                🎯 <strong>游戏规则：</strong><br>
+                在60秒内找到散落在校园各处的10个物品！<br><br>
+                🏛️ 点击校园中的各种图标收集物品<br>
+                ⏱️ 时间有限，抓紧寻找！<br>
+                🏆 收集越多，得分越高！<br><br>
+                <strong>物品提示：</strong><br>
+                📚 书本（图书馆附近）<br>
+                🏀 篮球（操场附近）<br>
+                🍎 苹果（食堂附近）<br>
+                🎓 学士帽（教学楼附近）<br>
+                🔬 显微镜（实验室附近）<br>
+                🖥️ 电脑（机房附近）<br>
+                🎵 音符（音乐教室附近）<br>
+                🎨 画笔（美术教室附近）<br>
+                🏃 运动鞋（体育场附近）<br>
+                💡 灯泡（智慧校园）
+            </p>
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+            <button class="btn btn-primary" onclick="startGame()">开始寻宝！</button>
+                <button class="btn btn-success" onclick="enterEditMode()" style="margin-top: 10px;">自定义图标位置</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="quiz-popup" id="quiz-popup" style="display: none;">
+        <div class="quiz-content">
+            <div class="quiz-header">
+                <h2 id="quiz-title">📚 知识问答</h2>
+                <button class="close-quiz" onclick="closeQuiz()">✕</button>
+            </div>
+            <div class="quiz-body">
+                <div class="quiz-image-container">
+                    <img id="quiz-image" src="" alt="物品图片">
+                </div>
+                <div class="quiz-question">
+                    <p id="quiz-question-text">问题内容</p>
+                </div>
+                <div class="quiz-options" id="quiz-options">
+                </div>
+            </div>
+            <div class="quiz-feedback" id="quiz-feedback" style="display: none;">
+                <div class="feedback-icon" id="feedback-icon">✅</div>
+                <p id="feedback-message">回答正确！</p>
+                <p id="feedback-score">+15分</p>
+                <button class="btn btn-primary" onclick="closeQuiz()">继续游戏</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="event-popup" id="event-popup">
+        <div class="event-icon" id="event-icon">🎁</div>
+        <h2 class="event-title" id="event-title">事件标题</h2>
+        <p class="event-desc" id="event-desc">事件描述</p>
+        <div class="event-effect" id="event-effect">效果</div>
+        <button class="btn btn-primary" onclick="closeEventPopup()">确定</button>
+    </div>
+
+    <div class="end-screen" id="end-screen" style="display: none;">
+        <div class="end-content">
+            <h1>🎉 游戏结束!</h1>
+            <div class="stars" id="stars">★★★★★</div>
+            <div class="final-score" id="final-score">0</div>
+            <div class="rank" id="rank">再接再厉!</div>
+            <p id="end-message">感谢游玩福州理工校园寻宝游戏</p>
+            
+            <div class="achievements-section">
+                <h3 class="achievements-title">🏅 获得成就</h3>
+                <div class="achievements-grid" id="achievements-grid">
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="restartGame()">再玩一次</button>
+        </div>
+    </div>
+
+    <script>
+        const gameItems = [
+            { id: 1, name: '📚 知识之书', desc: '华兰图书馆的珍贵书籍，蕴含无限智慧！', score: 15, x: 39, y: 76, icon: '1 (2).jpg', 
+              question: '福州理工学院的图书馆叫什么名字？', options: ['华兰图书馆', '明德图书馆', '博学图书馆', '致远图书馆'], answer: 0,
+              image: '图书馆.jpg' },
+            { id: 2, name: '🏀 活力篮球', desc: '在篮球场上挥洒青春汗水的篮球！', score: 10, x: 28, y: 60, icon: ' (2).jpg',
+              question: '福州理工学院的校训是什么？', options: ['明德博学，格物致知', '自强不息，厚德载物', '知行合一，止于至善', '博学笃行，与时俱进'], answer: 0,
+              image: '2.jpg' },
+            { id: 3, name: '🍎 健康苹果', desc: '食堂提供的新鲜水果，补充能量！', score: 10, x: 57, y: 18, icon: ' (3).jpg',
+              question: '福州理工学院食堂位于校园的哪个区域？', options: ['校园北侧', '校园南侧', '校园东侧', '校园西侧'], answer: 0,
+              image: '食堂.jpg' },
+            { id: 4, name: '🎓 学士帽', desc: '象征着毕业与荣誉的学士帽！', score: 20, x: 51, y: 45, icon: ' (4).jpg',
+              question: '福州理工学院成立于哪一年？', options: ['2004年', '2010年', '2015年', '2000年'], answer: 0,
+              image: '博学.jpg' },
+            { id: 5, name: '🔬 显微镜', desc: '格物楼实验室的精密仪器！', score: 15, x: 42, y: 38, icon: ' (5).jpg',
+              question: '福州理工学院的格物楼主要用于什么？', options: ['实验室教学', '图书馆', '行政办公', '学生宿舍'], answer: 0,
+              image: '格物.jpg' },
+            { id: 6, name: '🖥️ 科技电脑', desc: '明诚楼机房的高性能电脑！', score: 12, x: 35, y: 48, icon: ' (6).jpg',
+              question: '福州理工学院的明诚楼主要用于什么？', options: ['工科教学', '文科教学', '体育活动', '艺术教学'], answer: 0,
+              image: '明诚.jpg' },
+            { id: 7, name: '🎵 音乐音符', desc: '艺术楼传出的美妙旋律！', score: 12, x: 50, y: 72, icon: ' (7).jpg',
+              question: '福州理工学院的简称是什么？', options: ['福理工', '福大', '福工', '福州学院'], answer: 0,
+              image: '5.png' },
+            { id: 8, name: '🎨 创意画笔', desc: '激发艺术灵感的神奇画笔！', score: 10, x: 42, y: 62, icon: ' (8).jpg',
+              question: '福州理工学院位于福建省的哪个城市？', options: ['福州市', '厦门市', '泉州市', '漳州市'], answer: 0,
+              image: '画画.jpg' },
+            { id: 9, name: '🏃 运动跑鞋', desc: '风雨球场必备的运动装备！', score: 10, x: 28, y: 88, icon: ' .jpg',
+              question: '福州理工学院的风雨球场主要用于什么运动？', options: ['羽毛球', '跑步', '足球', '游泳'], answer: 1,
+              image: '3.jpg' },
+            { id: 10, name: '💡 智慧灯泡', desc: '点亮创新思维的智慧之光！', score: 20, x: 47, y: 28, icon: '9.jpg',
+              question: '福州理工学院的新知楼主要用于什么？', options: ['创新创业', '图书馆', '食堂', '宿舍'], answer: 0,
+              image: '4.jpg' }
+        ];
+
+        let timer = 60;
+        let score = 0;
+        let foundCount = 0;
+        let gameActive = false;
+        let timerInterval;
+        const foundItems = new Set();
+
+        const timerElement = document.getElementById('timer');
+        const scoreElement = document.getElementById('score');
+        const foundElement = document.getElementById('found');
+        const gameArea = document.querySelector('.game-area');
+        const popup = document.getElementById('item-popup');
+        const startScreen = document.getElementById('start-screen');
+        const endScreen = document.getElementById('end-screen');
+        const eventPopup = document.getElementById('event-popup');
+
+        const events = [
+            { icon: '⏰', title: '时光徽章', desc: '在图书馆角落发现了一枚古老的时光徽章！', effect: '+10秒', type: 'positive', action: 'time' },
+            { icon: '⭐', title: '知识祝福', desc: '博学楼的先贤赐予你智慧的祝福！', effect: '+20分', type: 'positive', action: 'score' },
+            { icon: '💨', title: '学霸光环', desc: '你获得了学霸的加持！', effect: '接下来3题得分翻倍', type: 'positive', action: 'multiplier' },
+            { icon: '❄️', title: '时间冻结', desc: '格物楼的魔法让时间暂时静止了！', effect: '+5秒', type: 'positive', action: 'time' },
+            { icon: '🍀', title: '幸运四叶草', desc: '在操场边找到了一片幸运四叶草！', effect: '+25分', type: 'positive', action: 'score_lucky' },
+            { icon: '💀', title: '时间陷阱', desc: '不小心踩进了明诚楼的时间陷阱！', effect: '-10秒', type: 'negative', action: 'time_penalty' },
+            { icon: '🤕', title: '意外摔倒', desc: '在风雨球场跑步时不小心滑倒了！', effect: '-15分', type: 'negative', action: 'score_penalty' },
+            { icon: '🌀', title: '神秘传送', desc: '发现了一个连接校园各处的神秘传送门！', effect: '随机移动一个物品位置', type: 'special', action: 'teleport' },
+            { icon: '🎁', title: '神秘礼盒', desc: '在食堂门口发现了一个神秘礼盒！', effect: '+30分', type: 'positive', action: 'score_big' },
+            { icon: '👻', title: '幽灵出没', desc: '艺术楼传来神秘的声音...', effect: '隐藏一个已发现的物品', type: 'special', action: 'hide_item' },
+            { icon: '🔍', title: '寻宝眼镜', desc: '获得了一副神奇的寻宝眼镜！', effect: '提示一个未发现物品位置', type: 'positive', action: 'hint' },
+            { icon: '⚡', title: '闪电加速', desc: '一阵闪电掠过，你获得了超能力！', effect: '+8秒', type: 'positive', action: 'time' }
+        ];
+
+        const achievements = [
+            { id: 1, icon: '🏆', name: '完美通关', condition: 'foundAll', desc: '找到所有物品', rarity: 'legendary' },
+            { id: 2, icon: '⚡', name: '极速寻宝', condition: 'timeLeft', desc: '剩余时间>40秒通关', threshold: 40, rarity: 'epic' },
+            { id: 3, icon: '🎯', name: '百发百中', condition: 'perfect', desc: '所有问题一次答对', rarity: 'legendary' },
+            { id: 4, icon: '💎', name: '高分达人', condition: 'highScore', desc: '得分超过150分', threshold: 150, rarity: 'rare' },
+            { id: 5, icon: '🌟', name: '校园之星', condition: 'fullScore', desc: '获得满分164分', threshold: 164, rarity: 'legendary' },
+            { id: 6, icon: '🐢', name: '坚持不懈', condition: 'lastSecond', desc: '最后时刻完成', rarity: 'rare' },
+            { id: 7, icon: '🧠', name: '智慧大脑', condition: 'fastAnswer', desc: '连续答对3题', rarity: 'common' },
+            { id: 8, icon: '🗺️', name: '地理专家', condition: 'foundAll', desc: '熟悉校园每个角落', rarity: 'common' },
+            { id: 9, icon: '🎮', name: '游戏达人', condition: 'playCount', desc: '游玩5次以上', threshold: 5, rarity: 'rare' },
+            { id: 10, icon: '🍀', name: '幸运之星', condition: 'lucky', desc: '触发3次以上正面事件', threshold: 3, rarity: 'epic' },
+            { id: 11, icon: '👻', name: '幽灵猎人', condition: 'ghost', desc: '遭遇幽灵并成功找回物品', rarity: 'legendary' },
+            { id: 12, icon: '🏀', name: '运动健将', condition: 'firstItem', desc: '第一个找到的是运动类物品', rarity: 'common' },
+            { id: 13, icon: '📖', name: '书虫', condition: 'firstItem', desc: '第一个找到的是知识类物品', rarity: 'common' },
+            { id: 14, icon: '🏃', name: '马拉松选手', condition: 'timeLeft', desc: '在10秒内通关', threshold: 10, rarity: 'epic' },
+            { id: 15, icon: '🎨', name: '艺术大师', condition: 'firstItem', desc: '第一个找到的是艺术类物品', rarity: 'common' }
+        ];
+
+        let unlockedAchievements = [];
+        let consecutiveCorrect = 0;
+        let playCount = parseInt(localStorage.getItem('fzutPlayCount') || '0');
+        let scoreMultiplier = 1;
+        let perfectAnswers = true;
+        let positiveEventCount = 0;
+        let ghostEncountered = false;
+        let firstItemType = null;
+        
+        const itemTypes = {
+            '🏀': 'sport',
+            '🏃': 'sport',
+            '📚': 'knowledge',
+            '🎓': 'knowledge',
+            '🎵': 'art',
+            '🎨': 'art',
+            '🔬': 'science',
+            '🖥️': 'science',
+            '💡': 'science',
+            '🍎': 'life'
+        };
+
+        function createGameItems() {
+            gameItems.forEach(item => {
+                if (!foundItems.has(item.id)) {
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'game-item';
+                    itemElement.style.left = item.x + '%';
+                    itemElement.style.top = item.y + '%';
+                    itemElement.innerHTML = `<img src="${encodeURI(item.icon)}" alt="${item.name}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+                    itemElement.onclick = () => handleItemClick(item);
+                    gameArea.appendChild(itemElement);
+                }
+            });
+        }
+
+        function handleItemClick(item) {
+            if (!gameActive || foundItems.has(item.id)) return;
+
+            currentItem = item;
+            openQuiz(item);
+        }
+
+        let currentItem = null;
+        const quizPopup = document.getElementById('quiz-popup');
+        const quizTitle = document.getElementById('quiz-title');
+        const quizImage = document.getElementById('quiz-image');
+        const quizQuestionText = document.getElementById('quiz-question-text');
+        const quizOptions = document.getElementById('quiz-options');
+        const quizFeedback = document.getElementById('quiz-feedback');
+        const quizBody = document.querySelector('.quiz-body');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const feedbackScore = document.getElementById('feedback-score');
+
+        function openQuiz(item) {
+            quizTitle.textContent = item.name;
+            quizImage.src = item.image;
+            quizQuestionText.textContent = item.question;
+            
+            quizOptions.innerHTML = '';
+            item.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'quiz-option';
+                optionElement.textContent = option;
+                optionElement.onclick = () => checkAnswer(index);
+                quizOptions.appendChild(optionElement);
+            });
+
+            quizBody.style.display = 'flex';
+            quizFeedback.style.display = 'none';
+            quizPopup.style.display = 'flex';
+        }
+
+        function checkAnswer(selectedIndex) {
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach((opt, idx) => {
+                opt.onclick = null;
+                if (idx === currentItem.answer) {
+                    opt.classList.add('correct');
+                } else if (idx === selectedIndex) {
+                    opt.classList.add('wrong');
+                }
+            });
+
+            quizBody.style.display = 'none';
+            quizFeedback.style.display = 'block';
+
+            if (selectedIndex === currentItem.answer) {
+                feedbackIcon.textContent = '✅';
+                feedbackMessage.textContent = '回答正确！';
+                feedbackMessage.style.color = '#27ae60';
+                
+                const earnedScore = Math.round(currentItem.score * scoreMultiplier);
+                feedbackScore.textContent = '+' + earnedScore + '分';
+                feedbackScore.style.color = '#27ae60';
+
+                foundItems.add(currentItem.id);
+                score += earnedScore;
+                foundCount++;
+                consecutiveCorrect++;
+
+                if (foundCount === 1) {
+                    firstItemType = itemTypes[currentItem.icon];
+                }
+
+                if (ghostEncountered && foundItems.size === gameItems.length) {
+                    unlockAchievement(11);
+                }
+
+                if (consecutiveCorrect >= 3) {
+                    unlockAchievement(7);
+                }
+
+                scoreElement.textContent = score;
+                foundElement.textContent = foundCount;
+
+                const itemElement = event.target.closest('.game-item');
+                if (itemElement) {
+                    itemElement.remove();
+                }
+
+                triggerRandomEvent();
+
+                if (foundCount === gameItems.length) {
+                    setTimeout(() => {
+                        closeQuiz();
+                        endGame(true);
+                    }, 1500);
+                    return;
+                }
+            } else {
+                feedbackIcon.textContent = '❌';
+                feedbackMessage.textContent = '回答错误！';
+                feedbackMessage.style.color = '#e74c3c';
+                feedbackScore.textContent = '正确答案：' + currentItem.options[currentItem.answer];
+                feedbackScore.style.color = '#e74c3c';
+                consecutiveCorrect = 0;
+                perfectAnswers = false;
+            }
+        }
+
+        function triggerRandomEvent() {
+            if (Math.random() < 0.3) {
+                const randomEvent = events[Math.floor(Math.random() * events.length)];
+                showEvent(randomEvent);
+            }
+        }
+
+        function showEvent(event) {
+            document.getElementById('event-icon').textContent = event.icon;
+            document.getElementById('event-title').textContent = event.title;
+            document.getElementById('event-desc').textContent = event.desc;
+            document.getElementById('event-effect').textContent = event.effect;
+            document.getElementById('event-effect').className = 'event-effect ' + event.type;
+            
+            eventPopup.classList.add('active');
+
+            if (event.type === 'positive') {
+                positiveEventCount++;
+            }
+
+            switch(event.action) {
+                case 'time':
+                    timer += 10;
+                    timerElement.textContent = timer;
+                    break;
+                case 'score':
+                    score += 20;
+                    scoreElement.textContent = score;
+                    break;
+                case 'multiplier':
+                    scoreMultiplier = 2;
+                    setTimeout(() => {
+                        scoreMultiplier = 1;
+                        showNotification('⏰', '学霸光环消失了！');
+                    }, 10000);
+                    break;
+                case 'time_penalty':
+                    timer = Math.max(0, timer - 10);
+                    timerElement.textContent = timer;
+                    break;
+                case 'score_penalty':
+                    score = Math.max(0, score - 15);
+                    scoreElement.textContent = score;
+                    break;
+                case 'score_big':
+                    score += 30;
+                    scoreElement.textContent = score;
+                    break;
+                case 'score_lucky':
+                    score += 25;
+                    scoreElement.textContent = score;
+                    break;
+                case 'hide_item':
+                    ghostEncountered = true;
+                    if (foundItems.size > 0) {
+                        const foundArray = Array.from(foundItems);
+                        const randomId = foundArray[Math.floor(Math.random() * foundArray.length)];
+                        foundItems.delete(randomId);
+                        foundCount--;
+                        foundElement.textContent = foundCount;
+                        
+                        const item = gameItems.find(i => i.id === randomId);
+                        if (item) {
+                            const itemElement = document.createElement('div');
+                            itemElement.className = 'game-item';
+                            itemElement.style.left = (Math.random() * 60 + 20) + '%';
+                            itemElement.style.top = (Math.random() * 60 + 20) + '%';
+                            itemElement.innerHTML = `<img src="${encodeURI(item.icon)}" alt="${item.name}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+                            itemElement.onclick = () => handleItemClick(item);
+                            gameArea.appendChild(itemElement);
+                        }
+                    }
+                    break;
+                case 'hint':
+                    const hiddenItems = gameItems.filter(item => !foundItems.has(item.id));
+                    if (hiddenItems.length > 0) {
+                        const hintItem = hiddenItems[Math.floor(Math.random() * hiddenItems.length)];
+                        showNotification('🔍', `提示：${hintItem.name} 在地图上闪烁！`);
+                        
+                        const itemElements = document.querySelectorAll('.game-item');
+                        itemElements.forEach(el => {
+                            const icon = el.querySelector('div').textContent;
+                            if (icon === hintItem.icon) {
+                                el.style.animation = 'hintPulse 1s ease-in-out infinite';
+                                setTimeout(() => {
+                                    el.style.animation = 'float 3s ease-in-out infinite';
+                                }, 3000);
+                            }
+                        });
+                    }
+                    break;
+            }
+        }
+
+        function showNotification(icon, message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 120px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(0,0,0,0.8);
+                color: white;
+                padding: 10px 25px;
+                border-radius: 25px;
+                z-index: 600;
+                font-size: 16px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                animation: fadeIn 0.3s ease;
+            `;
+            notification.innerHTML = `<span>${icon}</span><span>${message}</span>`;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        function closeEventPopup() {
+            eventPopup.classList.remove('active');
+        }
+
+        function unlockAchievement(id) {
+            if (!unlockedAchievements.includes(id)) {
+                unlockedAchievements.push(id);
+                showAchievementBadge(id);
+            }
+        }
+
+        function showAchievementBadge(id) {
+            const achievement = achievements.find(a => a.id === id);
+            if (!achievement) return;
+
+            const badge = document.createElement('div');
+            badge.className = 'achievement-badge';
+            badge.innerHTML = `<div style="font-size: 48px;">${achievement.icon}</div><div style="font-size: 14px; font-weight: bold; color: #ff9800;">${achievement.name}</div>`;
+            document.body.appendChild(badge);
+            setTimeout(() => badge.remove(), 2000);
+        }
+
+        function closeQuiz() {
+            quizPopup.style.display = 'none';
+            currentItem = null;
+        }
+
+        function closePopup() {
+            popup.classList.remove('active');
+        }
+
+        function startGame() {
+            timer = 60;
+            score = 0;
+            foundCount = 0;
+            foundItems.clear();
+            gameActive = true;
+            unlockedAchievements = [];
+            consecutiveCorrect = 0;
+            scoreMultiplier = 1;
+            perfectAnswers = true;
+            positiveEventCount = 0;
+            ghostEncountered = false;
+            firstItemType = null;
+
+            timerElement.textContent = timer;
+            scoreElement.textContent = score;
+            foundElement.textContent = foundCount;
+
+            gameArea.innerHTML = '<img src="1.jpg" alt="福州理工学院校园导览图" class="campus-map">';
+
+            createGameItems();
+
+            startScreen.style.display = 'none';
+            endScreen.style.display = 'none';
+
+            timerInterval = setInterval(() => {
+                timer--;
+                timerElement.textContent = timer;
+
+                if (timer <= 0) {
+                    endGame(false);
+                }
+            }, 1000);
+        }
+
+        function endGame(completed) {
+            gameActive = false;
+            clearInterval(timerInterval);
+            popup.classList.remove('active');
+            quizPopup.style.display = 'none';
+
+            playCount++;
+            localStorage.setItem('fzutPlayCount', playCount.toString());
+
+            checkAchievements(completed);
+
+            const finalScore = document.getElementById('final-score');
+            const rank = document.getElementById('rank');
+            const stars = document.getElementById('stars');
+            const endMessage = document.getElementById('end-message');
+
+            finalScore.textContent = score;
+
+            let starCount = 0;
+            if (score >= 150) starCount = 5;
+            else if (score >= 120) starCount = 4;
+            else if (score >= 90) starCount = 3;
+            else if (score >= 60) starCount = 2;
+            else starCount = 1;
+
+            stars.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                const star = document.createElement('span');
+                star.className = 'star' + (i < starCount ? ' filled' : '');
+                star.textContent = '★';
+                stars.appendChild(star);
+            }
+
+            if (completed) {
+                rank.textContent = '🏆 完美通关!';
+                rank.style.color = '#e74c3c';
+                endMessage.textContent = '太棒了！你找到了所有隐藏的物品！';
+            } else {
+                if (foundCount === gameItems.length) {
+                    rank.textContent = '🏆 完美通关!';
+                    rank.style.color = '#e74c3c';
+                    endMessage.textContent = '时间刚好！你找到了所有物品！';
+                } else {
+                    rank.textContent = getRankMessage(score);
+                    endMessage.textContent = `你找到了 ${foundCount} 个物品，继续加油！`;
+                }
+            }
+
+            renderAchievements();
+
+            endScreen.style.display = 'flex';
+        }
+
+        function checkAchievements(completed) {
+            achievements.forEach(achievement => {
+                if (unlockedAchievements.includes(achievement.id)) return;
+
+                switch(achievement.condition) {
+                    case 'foundAll':
+                        if (foundCount === gameItems.length) {
+                            unlockAchievement(achievement.id);
+                        }
+                        break;
+                    case 'timeLeft':
+                        if ((completed || (!completed && foundCount === gameItems.length)) && timer > achievement.threshold) {
+                            unlockAchievement(achievement.id);
+                        }
+                        break;
+                    case 'perfect':
+                        if (perfectAnswers && foundCount === gameItems.length) {
+                            unlockAchievement(achievement.id);
+                        }
+                        break;
+                    case 'highScore':
+                        if (score >= achievement.threshold) {
+                            unlockAchievement(achievement.id);
+                        }
+                        break;
+                    case 'fullScore':
+                        if (score >= achievement.threshold) {
+                            unlockAchievement(achievement.id);
+                        }
+                        break;
+                    case 'playCount':
+                        if (playCount >= achievement.threshold) {
+                            unlockAchievement(achievement.id);
+                        }
+                        break;
+                    case 'lastSecond':
+                        if ((completed || (!completed && foundCount === gameItems.length)) && timer <= 5 && timer > 0) {
+                            unlockAchievement(achievement.id);
+                        }
+                        break;
+                    case 'lucky':
+                        if (positiveEventCount >= achievement.threshold) {
+                            unlockAchievement(achievement.id);
+                        }
+                        break;
+                    case 'ghost':
+                        break;
+                    case 'firstItem':
+                        if (firstItemType) {
+                            if ((achievement.id === 12 && firstItemType === 'sport') ||
+                                (achievement.id === 13 && firstItemType === 'knowledge') ||
+                                (achievement.id === 15 && firstItemType === 'art')) {
+                                unlockAchievement(achievement.id);
+                            }
+                        }
+                        break;
+                }
+            });
+        }
+
+        function renderAchievements() {
+            const achievementsGrid = document.getElementById('achievements-grid');
+            achievementsGrid.innerHTML = '';
+
+            const rarityColors = {
+                common: '#9e9e9e',
+                rare: '#4caf50',
+                epic: '#2196f3',
+                legendary: '#ff9800'
+            };
+
+            achievements.forEach(achievement => {
+                const isUnlocked = unlockedAchievements.includes(achievement.id);
+                const item = document.createElement('div');
+                item.className = 'achievement-item ' + (isUnlocked ? 'unlocked' : 'locked');
+                const color = isUnlocked ? (rarityColors[achievement.rarity] || '#9e9e9e') : '#7f8c8d';
+                item.innerHTML = `
+                    <div class="achievement-icon">${isUnlocked ? achievement.icon : '🔒'}</div>
+                    <div class="achievement-name" style="color: ${color};">${isUnlocked ? achievement.name : '???'}</div>
+                    <div class="achievement-desc" style="font-size: 10px; color: #7f8c8d; margin-top: 4px;">${isUnlocked ? achievement.desc : '达成条件未知'}</div>
+                    ${isUnlocked ? `<div class="achievement-rarity" style="font-size: 8px; color: ${color}; margin-top: 2px; text-transform: uppercase;">${getRarityText(achievement.rarity)}</div>` : ''}
+                `;
+                achievementsGrid.appendChild(item);
+            });
+        }
+
+        function getRarityText(rarity) {
+            const texts = {
+                common: '普通',
+                rare: '稀有',
+                epic: '史诗',
+                legendary: '传说'
+            };
+            return texts[rarity] || '普通';
+        }
+
+        function getRankMessage(score) {
+            if (score >= 150) return '🏅 校园探险家!';
+            if (score >= 120) return '🥇 寻宝高手!';
+            if (score >= 90) return '🥈 校园达人!';
+            if (score >= 60) return '🥉 初级寻宝者!';
+            return '💪 再接再厉!';
+        }
+
+        function restartGame() {
+            startScreen.style.display = 'flex';
+            endScreen.style.display = 'none';
+        }
+
+        let editMode = false;
+
+        function enterEditMode() {
+            editMode = true;
+            startScreen.style.display = 'none';
+
+            gameArea.innerHTML = `
+                <img src="1.jpg" alt="福州理工学院校园导览图" class="campus-map">
+                <div class="edit-header">
+                    <span class="edit-title">✏️ 自定义图标位置</span>
+                    <button class="edit-btn save-btn" onclick="savePositions()">💾 保存</button>
+                    <button class="edit-btn cancel-btn" onclick="cancelEdit()">❌ 取消</button>
+                </div>
+                <div class="edit-hint">�️ 拖拽图标调整位置</div>
+            `;
+
+            gameItems.forEach((item, index) => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'game-item';
+                itemElement.style.left = item.x + '%';
+                itemElement.style.top = item.y + '%';
+                itemElement.style.animation = 'none';
+                itemElement.style.cursor = 'move';
+                itemElement.style.border = '2px dashed #4caf50';
+                itemElement.style.borderRadius = '50%';
+                itemElement.innerHTML = `<img src="${encodeURI(item.icon)}" alt="${item.name}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+                makeDraggable(itemElement, index);
+                gameArea.appendChild(itemElement);
+            });
+        }
+
+        function makeDraggable(element, index) {
+            let isDragging = false;
+            let startX, startY, initialLeft, initialTop;
+
+            element.addEventListener('mousedown', dragStart);
+
+            function dragStart(e) {
+                isDragging = true;
+                startX = e.clientX;
+                startY = e.clientY;
+                initialLeft = element.offsetLeft;
+                initialTop = element.offsetTop;
+
+                document.addEventListener('mousemove', drag);
+                document.addEventListener('mouseup', dragEnd);
+
+                e.preventDefault();
+            }
+
+            function drag(e) {
+                if (!isDragging) return;
+
+                const rect = gameArea.getBoundingClientRect();
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+
+                let newLeft = initialLeft + dx;
+                let newTop = initialTop + dy;
+
+                newLeft = Math.max(0, Math.min(newLeft, rect.width - 50));
+                newTop = Math.max(0, Math.min(newTop, rect.height - 50));
+
+                element.style.left = newLeft + 'px';
+                element.style.top = newTop + 'px';
+
+                gameItems[index].x = Math.round((newLeft / rect.width) * 100);
+                gameItems[index].y = Math.round((newTop / rect.height) * 100);
+            }
+
+            function dragEnd() {
+                isDragging = false;
+                document.removeEventListener('mousemove', drag);
+                document.removeEventListener('mouseup', dragEnd);
+            }
+        }
+
+        function savePositions() {
+            editMode = false;
+            gameArea.innerHTML = '';
+            startScreen.style.display = 'flex';
+            
+            const positions = gameItems.map(item => ({ id: item.id, x: item.x, y: item.y }));
+            localStorage.setItem('fzutGamePositions', JSON.stringify(positions));
+            alert('✅ 图标位置已保存！下次进入游戏会自动使用这些位置');
+        }
+
+        function cancelEdit() {
+            editMode = false;
+            gameArea.innerHTML = '';
+            startScreen.style.display = 'flex';
+        }
+
+        function loadSavedPositions() {
+            const saved = localStorage.getItem('fzutGamePositions');
+            if (saved) {
+                try {
+                    const positions = JSON.parse(saved);
+                    positions.forEach(pos => {
+                        const item = gameItems.find(i => i.id === pos.id);
+                        if (item) {
+                            item.x = pos.x;
+                            item.y = pos.y;
+                        }
+                    });
+                } catch (e) {
+                    console.error('Failed to load saved positions:', e);
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSavedPositions();
+            startScreen.style.display = 'flex';
+        });
+    </script>
+</body>
+</html>
